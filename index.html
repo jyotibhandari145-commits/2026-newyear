@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Happy New Year🌸🌸🌸🌸🌸🌸</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+
+  background-image:url("catsticker2.png");
+  background-size:120px;
+  background-repeat:repeat;
+  background-attachment:fixed;
+  background-position:center;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+  position:relative;
+}
+
+/* soft glass overlay */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(255,255,255,.65);
+  backdrop-filter:(2px);
+  z-index:0;
+}
+
+/* ===== ENLARGED PROFILE BOX ===== */
+.profile-box{
+  position:fixed;
+  top:20px;
+  right:20px;
+  background:white;
+  padding:14px 16px;
+  border-radius:22px;
+  box-shadow:0 12px 40px rgba(0,0,0,.25);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  z-index:5;
+  min-width:200px;
+  animation:fadeIn .6s ease;
+}
+
+/* big profile image */
+.profile-box img{
+  width:150px;
+  height:150px;
+  border-radius:18px;
+  object-fit:cover;
+  border:4px solid #ffb8d6;
+  box-shadow:0 8px 25px rgba(255,105,180,.35);
+}
+
+/* glowing ring animation */
+@keyframes glowPulse{
+  0%{ box-shadow:0 0 0px rgba(255,105,180,.4); }
+  50%{ box-shadow:0 0 18px rgba(255,105,180,.75); }
+  100%{ box-shadow:0 0 0px rgba(255,105,180,.4); }
+}
+
+.profile-box img{
+  animation:glowPulse 2.5s infinite ease-in-out;
+}
+
+/* name under image */
+.profile-name{
+  margin-top:8px;
+  font-weight:bold;
+  font-size:18px;
+  color:#ff4d84;
+  text-align:center;
+}
+
+/* smooth appearing */
+@keyframes fadeIn{
+  from{ opacity:0; transform:scale(.9); }
+  to{ opacity:1; transform:scale(1); }
+}
+
+.hidden{ display:none; }
+
+/* app container */
+.app{
+  background:white;
+  width:90%;
+  max-width:750px;
+  padding:26px;
+  border-radius:22px;
+  box-shadow:0 10px 35px rgba(0,0,0,.12);
+  text-align:center;
+  position:relative;
+  z-index:2;
+}
+
+button{
+  padding:10px 18px;
+  border-radius:12px;
+  border:none;
+  cursor:pointer;
+  background:#ff6b8b;
+  color:white;
+  font-weight:bold;
+  margin-top:10px;
+}
+
+input{
+  padding:10px;
+  width:80%;
+  border-radius:10px;
+  border:1px solid #aaa;
+}
+
+/* floating cat stickers */
+.cat-sticker{
+  position:fixed;
+  object-fit:cover;
+  border-radius:14px;
+  opacity:.95;
+  z-index:1;
+}
+
+@keyframes floatMove{
+  0%{transform:translate(0,0) rotate(0deg);}
+  25%{transform:translate(-15px,-25px) rotate(6deg);}
+  50%{transform:translate(18px,-10px) rotate(-5deg);}
+  75%{transform:translate(-10px,16px) rotate(4deg);}
+  100%{transform:translate(0,0) rotate(0deg);}
+}
+
+/* cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.card{
+  background:#fff7e6;
+  border:2px solid #ffbf66;
+  border-radius:14px;
+  padding:15px;
+  height:110px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+}
+
+.card.selected{
+  background:#ffe1ec;
+  border-color:#ff6b8b;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ENLARGED PROFILE CORNER -->
+<div id="profileBox" class="profile-box hidden">
+  <img id="profileImg">
+  <div class="profile-name" id="profileName"></div>
+</div>
+
+<div id="catsLayer"></div>
+
+<div class="app">
+  <div id="page"></div>
+</div>
+
+<script>
+let page = 0;
+let userName = "";
+let selectedCards = [];
+
+/* Name → Image Mapping */
+const profileImages = {
+  "akansha": "akansha.jpeg",
+  "harshit": "harshit2.jpeg",
+  "shreya": "shreya.jpeg",
+  "kriti": "kriti.jpg",
+  "radhika": "radhika.jpg"
+};
+
+/* card texts */
+const cardsText = [
+  "hmm were you excited — then open next card 😉",
+  "you better knew it cutie🌝🌸",
+  "depends on who you are🌸",
+  "you are lucky having me🌝🌸",
+  "I feel lucky — I can stay unfiltered around you 😉"
+];
+
+const CAT_IMAGE = "catsticker3.png";
+
+/* FLOATING CATS */
+function spawnCats(count = 24){
+  const layer = document.getElementById("catsLayer");
+  layer.innerHTML = "";
+
+  for(let i=0;i<count;i++){
+    const cat = document.createElement("img");
+    cat.src = CAT_IMAGE;
+    cat.className = "cat-sticker";
+
+    const size = 50 + Math.random()*50;
+    cat.style.width = size + "px";
+    cat.style.height = size + "px";
+
+    cat.style.left = Math.random()*95 + "vw";
+    cat.style.top  = Math.random()*90 + "vh";
+
+    cat.style.animation = `floatMove ${4+Math.random()*5}s infinite`;
+    cat.style.animationDelay = (Math.random()*2)+"s";
+
+    layer.appendChild(cat);
+  }
+}
+
+spawnCats();
+
+/* SHOW profile image when name matches */
+function updateProfileBox(name){
+  const box = document.getElementById("profileBox");
+  const img = document.getElementById("profileImg");
+  const label = document.getElementById("profileName");
+
+  const key = name.toLowerCase();
+
+  if(profileImages[key]){
+    img.src = profileImages[key];
+    label.textContent = name;
+    box.classList.remove("hidden");
+  } else {
+    box.classList.add("hidden");
+  }
+}
+
+/* Pages */
+function render(){
+  const box = document.getElementById("page");
+
+  if(page === 0){
+    box.innerHTML = `
+      <h1>Hlo🌝🌸</h1>
+      <p>Welcome cutie — Happy New Year surprise for you 🌸</p>
+      <button onclick="next()">Next</button>
+    `;
+  }
+
+  else if(page === 1){
+    box.innerHTML = `
+      <h2>Enter your name 🌸</h2>
+      <input id="nameInput" placeholder="Your name" />
+      <br>
+      <button onclick="saveName()">Next</button>
+    `;
+  }
+
+  else if(page === 2){
+    box.innerHTML = `
+      <h2>${userName}, I have something special for you 🎁</h2>
+      <p>This year went fabulous accompanied by you 🌝🌸</p>
+      <p>You were a part of my happiness, strength and memories ✨</p>
+      <button onclick="next()">Next</button>
+    `;
+  }
+
+  else if(page === 3){
+    box.innerHTML = `
+      <h2>This is the gift for you 🎁</h2>
+      <button onclick="openGift()" style="font-size:22px;padding:20px">
+        🎁 Tap to open
+      </button>
+    `;
+  }
+
+  else if(page === 4){
+    let html = "";
+    cardsText.forEach((t,i)=>{
+      const sel = selectedCards.includes(i) ? "selected" : "";
+      html += `
+        <div class="card ${sel}" onclick="toggleCard(${i})">
+          ${selectedCards.includes(i) ? t : "🌝🌸 choose"}
+        </div>`;
+    });
+
+    box.innerHTML = `
+      <h2>Choose any two 🌝🌸</h2>
+      <p>They reveal what I truly feel about you as a friend</p>
+      <div class="cards">${html}</div>
+      ${selectedCards.length === 2 ? `<button onclick="next()">Next</button>` : ""}
+    `;
+  }
+
+  else if(page === 5){
+    box.innerHTML = `
+      <h2>Thank you, ${userName}! 💐</h2>
+      <p>Thank you for being there — for your support, kindness, laughter 💖</p>
+      <p>You made difficult days easier and happy moments special ✨</p>
+      <h3>Wishing you a beautiful New Year ahead 🌝🌸</h3>
+    `;
+    spawnCats(40);
+  }
+}
+
+function next(){ page++; render(); }
+
+function saveName(){
+  const input = document.getElementById("nameInput").value.trim();
+  if(input){
+    userName = input;
+    updateProfileBox(userName);
+    next();
+  }
+}
+
+function openGift(){ page = 4; render(); }
+
+function toggleCard(i){
+  if(selectedCards.includes(i)){
+    selectedCards = selectedCards.filter(x=>x!==i);
+  } else if(selectedCards.length < 2){
+    selectedCards.push(i);
+  }
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
